@@ -1333,6 +1333,165 @@ body {
   background: #94a3b8;
 }
 
+.settings-page__items {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.settings-profile,
+.settings-item {
+  align-items: center;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.85rem;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 1rem;
+  text-align: left;
+  width: 100%;
+}
+
+.settings-profile:hover,
+.settings-profile:focus-visible,
+.settings-item:hover,
+.settings-item:focus-visible {
+  border-color: #bfdbfe;
+  outline: none;
+}
+
+.settings-profile__icon {
+  color: #2563eb;
+  height: 2rem;
+  width: 2rem;
+}
+
+.settings-profile__name {
+  flex: 1;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.settings-item > span:first-child {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.settings-item small {
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.settings-item--danger {
+  color: #b91c1c;
+}
+
+.settings-item--danger small {
+  color: #dc2626;
+}
+
+.settings-about {
+  margin-top: 2rem;
+}
+
+.settings-about h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+
+.settings-about p {
+  color: #64748b;
+  font-size: 0.85rem;
+  margin: 0.35rem 0 0;
+}
+
+.settings-about__links {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.settings-about__links a {
+  align-items: center;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.65rem;
+  color: #2563eb;
+  display: flex;
+  font-weight: 600;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  text-decoration: none;
+}
+
+.settings-about__links a::after {
+  content: "↗";
+  font-size: 1.1rem;
+}
+
+.settings-about__links a:hover,
+.settings-about__links a:focus-visible {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  outline: none;
+}
+
+.settings-dialog {
+  background: white;
+  border-radius: 1rem;
+  box-sizing: border-box;
+  max-width: 34rem;
+  padding: 1.5rem;
+  position: relative;
+  width: 100%;
+}
+
+.settings-dialog h2 {
+  font-size: 1.25rem;
+  margin: 0 2rem 1.25rem 0;
+}
+
+.settings-dialog__form,
+.settings-dialog__actions {
+  display: grid;
+  gap: 1rem;
+}
+
+.settings-dialog__description {
+  color: #64748b;
+  line-height: 1.7;
+  margin: 0 0 1.25rem;
+}
+
+.settings-dialog__secondary-button,
+.settings-dialog__danger-button {
+  border: 0;
+  border-radius: 0.65rem;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.75rem 1.1rem;
+}
+
+.settings-dialog__secondary-button {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.settings-dialog__danger-button {
+  background: #dc2626;
+  color: white;
+}
+
+.settings-dialog__danger-button:hover,
+.settings-dialog__danger-button:focus-visible {
+  background: #b91c1c;
+}
+
 .bottom-tab-bar {
   background: rgb(255 255 255 / 0.92);
   border-top: 1px solid #e2e8f0;
@@ -1395,9 +1554,29 @@ body {
   }
 
   .question-book-search,
-  .question-book-card {
+  .question-book-card,
+  .settings-profile,
+  .settings-item,
+  .settings-dialog,
+  .settings-about__links a {
     background: #0f172a;
     border-color: #1e293b;
+  }
+
+  .settings-item small,
+  .settings-dialog__description,
+  .settings-about p {
+    color: #94a3b8;
+  }
+
+  .settings-about__links a:hover,
+  .settings-about__links a:focus-visible {
+    background: #172554;
+  }
+
+  .settings-dialog__secondary-button {
+    background: #1e293b;
+    color: #e2e8f0;
   }
 
   .question-book-card__thumbnail-placeholder {

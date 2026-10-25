@@ -1,4 +1,4 @@
-import { BookOpen, Users } from "lucide-react";
+import { BookOpen, Settings, Users } from "lucide-react";
 import { NavLink } from "react-router";
 
 type TabIconProps = {
@@ -16,6 +16,7 @@ function PeopleIcon({ className }: TabIconProps) {
 const tabs = [
   { to: "/", label: "本棚", Icon: BookIcon },
   { to: "/arrange", label: "押し会調整", Icon: PeopleIcon },
+  { to: "/settings", label: "設定", Icon: Settings },
 ] as const;
 
 export function BottomTabBar() {

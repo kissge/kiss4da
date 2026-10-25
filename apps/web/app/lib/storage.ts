@@ -28,16 +28,7 @@ function isLocalDatabase(value: unknown): value is LocalDatabase {
   );
 }
 
-export function readDatabase(): LocalDatabase {
-  if (typeof window === "undefined") {
-    return emptyDatabase();
-  }
-
-  const serialized = window.localStorage.getItem(STORAGE_KEY);
-  if (!serialized) {
-    return emptyDatabase();
-  }
-
+function parseDatabase(serialized: string): LocalDatabase {
   let parsed: unknown;
   try {
     parsed = JSON.parse(serialized);
@@ -55,6 +46,19 @@ export function readDatabase(): LocalDatabase {
     userName: parsed.userName ?? "",
     arrangements: parsed.arrangements ?? [],
   };
+}
+
+export function readDatabase(): LocalDatabase {
+  if (typeof window === "undefined") {
+    return emptyDatabase();
+  }
+
+  const serialized = window.localStorage.getItem(STORAGE_KEY);
+  if (!serialized) {
+    return emptyDatabase();
+  }
+
+  return parseDatabase(serialized);
 }
 
 export function writeDatabase(database: LocalDatabase): void {
@@ -88,4 +92,22 @@ export function getSavedUserName(): string {
 export function saveUserName(userName: string): void {
   const database = readDatabase();
   writeDatabase({ ...database, userName });
+}
+
+export function exportDatabase(): string {
+  return JSON.stringify(readDatabase(), null, 2);
+}
+
+export function importDatabase(serialized: string): void {
+  writeDatabase(parseDatabase(serialized));
+}
+
+export function clearDatabase(): void {
+  writeDatabase({
+    version: DATABASE_VERSION,
+    internalId: "",
+    userName: "",
+    books: [],
+    arrangements: [],
+  });
 }
