@@ -292,6 +292,55 @@ body {
   font-size: 0.85rem;
 }
 
+.welcome-dialog {
+  background: white;
+  border-radius: 1rem;
+  box-sizing: border-box;
+  max-width: 34rem;
+  padding: 1.5rem;
+  position: relative;
+  width: 100%;
+}
+
+.welcome-dialog h2 {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  margin: 0 2rem 1rem 0;
+}
+
+.welcome-dialog ul {
+  display: grid;
+  gap: 0.75rem;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.welcome-dialog__features {
+  list-style: none;
+  margin-left: 0;
+  padding-left: 0;
+}
+
+.welcome-dialog__features li {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.65rem;
+}
+
+.welcome-dialog__features svg {
+  color: #2563eb;
+  flex: 0 0 auto;
+  height: 1.35rem;
+  margin-top: 0.2rem;
+  width: 1.35rem;
+}
+
+.welcome-dialog p {
+  color: #64748b;
+  font-size: 0.85rem;
+  margin: 1.25rem 0 0;
+}
+
 .question-book-suggestions__status {
   margin: 0;
   padding: 1rem;
@@ -1558,14 +1607,16 @@ body {
   .settings-profile,
   .settings-item,
   .settings-dialog,
-  .settings-about__links a {
+  .settings-about__links a,
+  .welcome-dialog {
     background: #0f172a;
     border-color: #1e293b;
   }
 
   .settings-item small,
   .settings-dialog__description,
-  .settings-about p {
+  .settings-about p,
+  .welcome-dialog p {
     color: #94a3b8;
   }
 
