@@ -19,8 +19,8 @@ import { consumePendingToast } from "./lib/toast";
 
 export const links: Route.LinksFunction = () => [
   { rel: "manifest", href: `${import.meta.env.BASE_URL}manifest.webmanifest` },
-  { rel: "icon", href: "https://kissge.github.io/favicon.png", type: "image/png" },
-  { rel: "apple-touch-icon", href: "https://kissge.github.io/favicon.png" },
+  { rel: "icon", href: `${import.meta.env.BASE_URL}kiss4da.png`, type: "image/png" },
+  { rel: "apple-touch-icon", href: `${import.meta.env.BASE_URL}kiss4da.png` },
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   {
     rel: "preconnect",

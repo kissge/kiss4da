@@ -10,7 +10,7 @@
   "background_color": "#f8fafc",
   "icons": [
     {
-      "src": "https://kissge.github.io/favicon.png",
+      "src": "kiss4da-pwa.png",
       "sizes": "any",
       "type": "image/png",
       "purpose": "any maskable"
