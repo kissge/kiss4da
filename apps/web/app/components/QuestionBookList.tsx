@@ -143,8 +143,12 @@ export function QuestionBookList({ books, onSelect, onDelete }: QuestionBookList
                       >
                         {readingStatusLabels[book.readingStatus]}
                       </span>
-                      {book.readDate && <span>{formatDateForDisplay(book.readDate)}</span>}
-                      {book.readRange && <span>{book.readRange}</span>}
+                      {book.readingStatus !== "unread" && book.readDate && (
+                        <span>{formatDateForDisplay(book.readDate)}</span>
+                      )}
+                      {book.readingStatus === "partially-read" && book.readRange && (
+                        <span>{book.readRange}</span>
+                      )}
                     </div>
                   </div>
                 </div>
