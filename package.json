@@ -3,8 +3,8 @@
   "private": true,
   "scripts": {
     "build": "pnpm --filter @kiss4da/* build",
-    "dev": "pnpm --filter @kiss4da/* dev",
-    "start": "pnpm --filter @kiss4da/* start",
+    "dev": "pnpm --parallel dev",
+    "start": "pnpm --parallel start",
     "typecheck": "pnpm --filter @kiss4da/* typecheck",
     "api:build": "pnpm --filter @kiss4da/api build",
     "api:deploy": "pnpm --filter @kiss4da/api deploy",
