@@ -16,9 +16,8 @@
     "db:migrate:local": "wrangler d1 migrations apply kiss4da --local",
     "db:migrate:remote": "wrangler d1 migrations apply kiss4da --remote",
     "db:exec": "wrangler d1 execute kiss4da",
-    "dev": "tsx watch src/server.ts",
+    "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "worker:dev": "wrangler dev"
   },
