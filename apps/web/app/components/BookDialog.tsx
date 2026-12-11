@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { listSavedBooks, saveBook, updateBook } from "../lib/bookRepository";
 import { formatDateForDisplay } from "../lib/date";
 import type { BookFormValues, SavedBook } from "../lib/types";
+import { SuggestInput } from "./SuggestInput";
 
 type BookDialogProps = {
   values: BookFormValues;
@@ -196,22 +197,18 @@ export function BookDialog({ values, onChange, onClose, onSaved, existingBook }:
                   onChange={(event) => update("readDate", event.target.value)}
                 />
               </label>
-              <label className="form-field">
-                <span>読んだ会</span>
-                <input
+              <div className="form-field">
+                <label htmlFor="book-dialog-read-session">
+                  <span>読んだ会</span>
+                </label>
+                <SuggestInput
+                  id="book-dialog-read-session"
                   name="readSession"
-                  type="text"
-                  list="read-session-suggestions"
-                  autoComplete="off"
                   value={values.readSession}
-                  onChange={(event) => update("readSession", event.target.value)}
+                  suggestions={readSessionSuggestions}
+                  onChange={(value) => update("readSession", value)}
                 />
-                <datalist id="read-session-suggestions">
-                  {readSessionSuggestions.map((session) => (
-                    <option key={session} value={session} />
-                  ))}
-                </datalist>
-              </label>
+              </div>
             </>
           )}
           {values.readingStatus === "partially-read" && (

@@ -418,6 +418,39 @@ body {
   font-weight: 600;
 }
 
+.suggest-input {
+  display: grid;
+  position: relative;
+}
+
+.suggest-input__list {
+  background: white;
+  border: 1px solid #dbe3ed;
+  border-radius: 0.65rem;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.12);
+  left: 0;
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem 0;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 10;
+}
+
+.suggest-input__option {
+  cursor: pointer;
+  overflow: hidden;
+  padding: 0.6rem 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggest-input__option:hover,
+.suggest-input__option--active {
+  background: #eff6ff;
+}
+
 .form-field__value {
   margin: 0;
   padding: 0.75rem 0.85rem;
@@ -1662,6 +1695,16 @@ body {
 
   .book-dialog {
     background: #0f172a;
+  }
+
+  .suggest-input__list {
+    background: #111c2f;
+    border-color: #475569;
+  }
+
+  .suggest-input__option:hover,
+  .suggest-input__option--active {
+    background: #1e293b;
   }
 
   .question-book-suggestion:hover,
