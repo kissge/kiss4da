@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { saveBook, updateBook } from "../lib/bookRepository";
+import { listSavedBooks, saveBook, updateBook } from "../lib/bookRepository";
 import { formatDateForDisplay } from "../lib/date";
 import type { BookFormValues, SavedBook } from "../lib/types";
 
@@ -15,6 +15,18 @@ type BookDialogProps = {
 
 export function BookDialog({ values, onChange, onClose, onSaved, existingBook }: BookDialogProps) {
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [readSessionSuggestions, setReadSessionSuggestions] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const sessions = listSavedBooks()
+        .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+        .map((book) => book.readSession.trim())
+        .filter((session) => session !== "");
+      setReadSessionSuggestions([...new Set(sessions)]);
+    } catch {
+      setReadSessionSuggestions([]);
+    }
+  }, []);
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -189,9 +201,16 @@ export function BookDialog({ values, onChange, onClose, onSaved, existingBook }:
                 <input
                   name="readSession"
                   type="text"
+                  list="read-session-suggestions"
+                  autoComplete="off"
                   value={values.readSession}
                   onChange={(event) => update("readSession", event.target.value)}
                 />
+                <datalist id="read-session-suggestions">
+                  {readSessionSuggestions.map((session) => (
+                    <option key={session} value={session} />
+                  ))}
+                </datalist>
               </label>
             </>
           )}
