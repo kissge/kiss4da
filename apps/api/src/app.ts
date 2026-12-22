@@ -172,6 +172,28 @@ const readBooksSchema = z
     }
   });
 
+const syncIdParamSchema = z.object({
+  syncId: z.uuid(),
+});
+
+/**
+ * クライアントのローカルデータベースはクライアント側でバージョン管理されているので、
+ * サーバー側では最低限の形だけを確認し、JSON文字列としてそのまま保存する。
+ */
+const syncDatabaseSchema = z.looseObject({
+  version: z.number().int(),
+  books: z.array(z.unknown()),
+  arrangements: z.array(z.unknown()),
+});
+
+const putSyncDatabaseSchema = z.object({
+  db: syncDatabaseSchema,
+  /** クライアントが最後に同期したリビジョン。初回アップロード時は null */
+  baseRevision: z.number().int().nonnegative().nullable(),
+});
+
+const MAX_SYNC_DATABASE_BYTES = 1_000_000;
+
 const app = new Hono<{ Bindings: ApiBindings }>()
   .use(
     "*",
@@ -1056,6 +1078,80 @@ const app = new Hono<{ Bindings: ApiBindings }>()
       await database.batch(statements);
 
       return c.json({ participantId }, 201);
+    },
+  )
+  .get("/sync/:syncId", zValidator("param", syncIdParamSchema), async (c) => {
+    const { syncId } = c.req.valid("param");
+    const row = await getDatabase(c.env)
+      .prepare(
+        `SELECT db_json AS dbJson, revision, updated_at AS updatedAt
+           FROM user_databases
+          WHERE sync_id = ?1`,
+      )
+      .bind(syncId)
+      .first<{ dbJson: string; revision: number; updatedAt: string }>();
+
+    if (!row) {
+      return c.json({ error: "クラウドデータが見つかりません。" }, 404);
+    }
+
+    let db: unknown;
+    try {
+      db = JSON.parse(row.dbJson);
+    } catch {
+      return c.json({ error: "クラウドデータが壊れています。" }, 500);
+    }
+
+    const parsed = syncDatabaseSchema.safeParse(db);
+    if (!parsed.success) {
+      return c.json({ error: "クラウドデータが壊れています。" }, 500);
+    }
+
+    return c.json({ db: parsed.data, revision: row.revision, updatedAt: row.updatedAt }, 200);
+  })
+  .put(
+    "/sync/:syncId",
+    zValidator("param", syncIdParamSchema),
+    zValidator("json", putSyncDatabaseSchema),
+    async (c) => {
+      const { syncId } = c.req.valid("param");
+      const { db, baseRevision } = c.req.valid("json");
+      const dbJson = JSON.stringify(db);
+
+      if (new TextEncoder().encode(dbJson).byteLength > MAX_SYNC_DATABASE_BYTES) {
+        return c.json({ error: "データが大きすぎるため保存できません。" }, 413);
+      }
+
+      const database = getDatabase(c.env);
+      const now = new Date().toISOString();
+
+      // baseRevision が現在のリビジョンと一致する場合のみ更新する（楽観的排他制御）
+      const result =
+        baseRevision === null
+          ? await database
+              .prepare(
+                `INSERT INTO user_databases (sync_id, db_json, revision, created_at, updated_at)
+                 VALUES (?1, ?2, 1, ?3, ?3)
+                 ON CONFLICT (sync_id) DO NOTHING
+                 RETURNING revision, updated_at AS updatedAt`,
+              )
+              .bind(syncId, dbJson, now)
+              .first<{ revision: number; updatedAt: string }>()
+          : await database
+              .prepare(
+                `UPDATE user_databases
+                    SET db_json = ?2, revision = revision + 1, updated_at = ?3
+                  WHERE sync_id = ?1 AND revision = ?4
+                 RETURNING revision, updated_at AS updatedAt`,
+              )
+              .bind(syncId, dbJson, now, baseRevision)
+              .first<{ revision: number; updatedAt: string }>();
+
+      if (!result) {
+        return c.json({ error: "他の端末でクラウドデータが更新されています。" }, 409);
+      }
+
+      return c.json({ revision: result.revision, updatedAt: result.updatedAt }, 200);
     },
   );
 
