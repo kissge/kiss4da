@@ -66,6 +66,9 @@ importers:
       isbot:
         specifier: ^5.1.36
         version: 5.2.2
+      kissunlocklib:
+        specifier: github:kissge/kissqlib#path:packages/kissunlocklib
+        version: https://codeload.github.com/kissge/kissqlib/tar.gz/9dc801c9dced8d7d74e719018b2e125f6f991c45#path:packages/kissunlocklib
       lucide-react:
         specifier: ^1.61.0
         version: 1.61.0(@types/react@19.3.0)(react@19.3.1)
@@ -1349,6 +1352,10 @@ packages:
     resolution: {integrity: sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==}
     engines: {node: '>=6'}
     hasBin: true
+
+  kissunlocklib@https://codeload.github.com/kissge/kissqlib/tar.gz/9dc801c9dced8d7d74e719018b2e125f6f991c45#path:packages/kissunlocklib:
+    resolution: {path: packages/kissunlocklib, tarball: https://codeload.github.com/kissge/kissqlib/tar.gz/9dc801c9dced8d7d74e719018b2e125f6f991c45}
+    version: 0.0.0
 
   kleur@4.1.5:
     resolution: {integrity: sha512-o+NO+8WrRiQEE4/7nwRJhN1HWpVmJm511pBHUxPLtp0BUISzlBplORYSmTclCnJvQq2tKu/sgl3xVpkc7ZWuQQ==}
@@ -2913,6 +2920,8 @@ snapshots:
   jsesc@3.1.0: {}
 
   json5@2.2.3: {}
+
+  kissunlocklib@https://codeload.github.com/kissge/kissqlib/tar.gz/9dc801c9dced8d7d74e719018b2e125f6f991c45#path:packages/kissunlocklib: {}
 
   kleur@4.1.5: {}
 

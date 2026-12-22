@@ -1,7 +1,9 @@
+import { authorURL, isUnlocked, setPassword, wishlistURL } from "kissunlocklib";
 import { UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { useUnlocked } from "../hooks/useUnlocked";
 import {
   clearDatabase,
   exportDatabase,
@@ -9,6 +11,8 @@ import {
   importDatabase,
   saveUserName,
 } from "../lib/storage";
+
+type SettingsModal = "profile" | "transfer" | "delete" | "unlock";
 
 export function meta() {
   return [
@@ -20,27 +24,26 @@ export function meta() {
 export default function Settings() {
   const [userName, setUserName] = useState(() => getSavedUserName());
   const [profileName, setProfileName] = useState("");
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isTransferOpen, setIsTransferOpen] = useState(false);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [modal, setModal] = useState<SettingsModal | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [passwordInput, setPasswordInput] = useState("");
+  const { unlocked, loading: unlockLoading, refresh: refreshUnlocked } = useUnlocked();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const closeModal = () => {
-    setIsProfileOpen(false);
-    setIsTransferOpen(false);
-    setIsDeleteOpen(false);
+    setModal(null);
     setError(null);
+    setPasswordInput("");
   };
 
   useEffect(() => {
-    if (!isProfileOpen && !isTransferOpen && !isDeleteOpen) return;
+    if (!modal) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeModal();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isDeleteOpen, isProfileOpen, isTransferOpen]);
+  }, [modal]);
 
   const handleSaveProfile = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -84,6 +87,24 @@ export default function Settings() {
     }
   };
 
+  const handleUnlock = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    try {
+      await setPassword(passwordInput);
+      if (!(await isUnlocked())) {
+        setError("パスワードが違います。");
+        return;
+      }
+
+      await refreshUnlocked();
+      closeModal();
+      toast.success("アンロックされました。");
+    } catch (reason: unknown) {
+      console.error("Failed to unlock.", reason);
+      setError("アンロック処理に失敗しました。");
+    }
+  };
+
   const handleClearDatabase = () => {
     try {
       clearDatabase();
@@ -107,23 +128,30 @@ export default function Settings() {
           className="settings-profile"
           onClick={() => {
             setProfileName(userName);
-            setIsProfileOpen(true);
+            setModal("profile");
           }}
         >
           <UserRound aria-hidden="true" className="settings-profile__icon" />
           <span className="settings-profile__name">{userName || "名前を設定"}</span>
         </button>
-        <button type="button" className="settings-item" onClick={() => setIsTransferOpen(true)}>
+        <button type="button" className="settings-item" onClick={() => setModal("transfer")}>
           <span>
             <strong>機種変更</strong>
             <small>データベースの引き継ぎ</small>
           </span>
           <span aria-hidden="true">›</span>
         </button>
+        <button type="button" className="settings-item" onClick={() => setModal("unlock")}>
+          <span>
+            <strong>機能アンロック</strong>
+            <small>{unlocked ? "アンロック済み" : "パスワードで追加機能を利用できます"}</small>
+          </span>
+          <span aria-hidden="true">›</span>
+        </button>
         <button
           type="button"
           className="settings-item settings-item--danger"
-          onClick={() => setIsDeleteOpen(true)}
+          onClick={() => setModal("delete")}
         >
           <span>
             <strong>データベースの全削除</strong>
@@ -154,7 +182,7 @@ export default function Settings() {
         </div>
       </section>
 
-      {(isProfileOpen || isTransferOpen || isDeleteOpen) && (
+      {modal && (
         <div
           className="modal-backdrop"
           role="presentation"
@@ -166,7 +194,7 @@ export default function Settings() {
             <button type="button" className="book-dialog__close" onClick={closeModal}>
               ×
             </button>
-            {isProfileOpen && (
+            {modal === "profile" && (
               <>
                 <h2>プロフィール</h2>
                 <form className="settings-dialog__form" onSubmit={handleSaveProfile}>
@@ -186,7 +214,7 @@ export default function Settings() {
                 </form>
               </>
             )}
-            {isTransferOpen && (
+            {modal === "transfer" && (
               <>
                 <h2>機種変更</h2>
                 <p className="settings-dialog__description">
@@ -218,7 +246,60 @@ export default function Settings() {
                 </div>
               </>
             )}
-            {isDeleteOpen && (
+            {modal === "unlock" && (
+              <>
+                <h2>機能アンロック</h2>
+                <p className="settings-dialog__description">
+                  パスワードを入力するといくつかの追加機能がアンロックされます。
+                </p>
+                <details className="settings-dialog__details">
+                  <summary>利用できる機能（今日現在。今後増減する可能性があります）</summary>
+                  <ul>
+                    <li>データベースのクラウド同期</li>
+                  </ul>
+                </details>
+                <p className="settings-dialog__description">
+                  パスワードを入手するには、
+                  <a href={wishlistURL} target="_blank" rel="noreferrer">
+                    こちら
+                  </a>
+                  から何らかのアイテムを作者に送り付けたのち、
+                  <a href={authorURL} target="_blank" rel="noreferrer">
+                    作者
+                  </a>
+                  にXのDMで問い合わせてください。
+                </p>
+                {unlocked ? (
+                  <p className="settings-dialog__notice">アンロック済みです。</p>
+                ) : (
+                  <form
+                    className="settings-dialog__form"
+                    onSubmit={(event) => void handleUnlock(event)}
+                  >
+                    <label className="form-field">
+                      <span>パスワード</span>
+                      <input
+                        autoFocus
+                        type="password"
+                        autoComplete="off"
+                        disabled={unlockLoading}
+                        value={passwordInput}
+                        onChange={(event) => setPasswordInput(event.target.value)}
+                      />
+                    </label>
+                    {error && <p className="form-error">{error}</p>}
+                    <button
+                      type="submit"
+                      className="question-book-form__button"
+                      disabled={unlockLoading || !passwordInput.trim()}
+                    >
+                      アンロック
+                    </button>
+                  </form>
+                )}
+              </>
+            )}
+            {modal === "delete" && (
               <>
                 <h2>データベースの全削除</h2>
                 <p className="settings-dialog__description">

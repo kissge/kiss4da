@@ -1549,6 +1549,34 @@ body {
   margin: 0 0 1.25rem;
 }
 
+.settings-dialog__description a {
+  color: #2563eb;
+}
+
+.settings-dialog__details {
+  color: #64748b;
+  margin: 0 0 1.25rem;
+}
+
+.settings-dialog__details summary {
+  cursor: pointer;
+}
+
+.settings-dialog__details ul {
+  list-style: disc;
+  margin: 0.5rem 0 0;
+  padding-left: 1.5rem;
+}
+
+.settings-dialog__notice {
+  background: #eff6ff;
+  border-radius: 0.65rem;
+  color: #1d4ed8;
+  font-weight: 700;
+  margin: 0;
+  padding: 0.75rem 1rem;
+}
+
 .settings-dialog__secondary-button,
 .settings-dialog__danger-button {
   border: 0;
@@ -1648,6 +1676,7 @@ body {
 
   .settings-item small,
   .settings-dialog__description,
+  .settings-dialog__details,
   .settings-about p,
   .welcome-dialog p {
     color: #94a3b8;
@@ -1661,6 +1690,15 @@ body {
   .settings-dialog__secondary-button {
     background: #1e293b;
     color: #e2e8f0;
+  }
+
+  .settings-dialog__notice {
+    background: #172554;
+    color: #bfdbfe;
+  }
+
+  .settings-dialog__description a {
+    color: #60a5fa;
   }
 
   .question-book-card__thumbnail-placeholder {
