@@ -11,6 +11,7 @@ import {
   importDatabase,
   saveUserName,
 } from "../lib/storage";
+import { resetSyncId, syncNow } from "../lib/sync";
 
 type SettingsModal = "profile" | "transfer" | "delete" | "unlock";
 
@@ -99,6 +100,7 @@ export default function Settings() {
       await refreshUnlocked();
       closeModal();
       toast.success("アンロックされました。");
+      void syncNow();
     } catch (reason: unknown) {
       console.error("Failed to unlock.", reason);
       setError("アンロック処理に失敗しました。");
@@ -107,6 +109,8 @@ export default function Settings() {
 
   const handleClearDatabase = () => {
     try {
+      // クラウド上のデータを空で上書きしないよう、先にクラウドとの接続を切る
+      resetSyncId();
       clearDatabase();
       setUserName("");
       closeModal();

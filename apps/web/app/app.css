@@ -1602,6 +1602,46 @@ body {
   background: #b91c1c;
 }
 
+.sync-status {
+  align-items: center;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgb(15 23 42 / 0.12);
+  color: #2563eb;
+  display: flex;
+  height: 2.25rem;
+  justify-content: center;
+  position: fixed;
+  right: 1rem;
+  top: calc(env(safe-area-inset-top) + 1rem);
+  width: 2.25rem;
+  z-index: 30;
+}
+
+.sync-status svg {
+  height: 1.1rem;
+  width: 1.1rem;
+}
+
+.sync-status--synced {
+  color: #16a34a;
+}
+
+.sync-status--error {
+  color: #dc2626;
+}
+
+.sync-status__spinner {
+  animation: sync-status-spin 1s linear infinite;
+}
+
+@keyframes sync-status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .bottom-tab-bar {
   background: rgb(255 255 255 / 0.92);
   border-top: 1px solid #e2e8f0;
@@ -1690,6 +1730,11 @@ body {
   .settings-dialog__secondary-button {
     background: #1e293b;
     color: #e2e8f0;
+  }
+
+  .sync-status {
+    background: #0f172a;
+    border-color: #1e293b;
   }
 
   .settings-dialog__notice {

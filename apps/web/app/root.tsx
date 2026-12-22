@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   isRouteErrorResponse,
   Links,
@@ -14,7 +14,9 @@ import { Toaster, toast } from "sonner";
 import "./app.css";
 import type { Route } from "./+types/root";
 import { BottomTabBar } from "./components/BottomTabBar";
+import { SyncStatusIndicator } from "./components/SyncStatusIndicator";
 import { getOrCreateInternalId } from "./lib/internalId";
+import { subscribeRemoteApplied, syncNow } from "./lib/sync";
 import { consumePendingToast } from "./lib/toast";
 
 export const links: Route.LinksFunction = () => [
@@ -63,9 +65,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
+  // クラウドのデータが反映されたら画面を作り直して最新のデータを読み込ませる
+  const [dataVersion, setDataVersion] = useState(0);
 
   useEffect(() => {
     getOrCreateInternalId();
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = subscribeRemoteApplied(() => setDataVersion((version) => version + 1));
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") void syncNow();
+    };
+
+    void syncNow();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      unsubscribe();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -92,9 +110,10 @@ export default function App() {
   return (
     <div className="app-shell">
       <main className="app-content">
-        <Outlet />
+        <Outlet key={dataVersion} />
       </main>
       <BottomTabBar />
+      <SyncStatusIndicator />
       <Toaster position="top-center" />
     </div>
   );

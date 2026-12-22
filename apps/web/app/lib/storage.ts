@@ -9,6 +9,18 @@ export type LocalDatabase = {
   arrangements: import("./types").SavedArrangement[];
 };
 
+export type DatabaseWriteSource = "local" | "remote";
+
+const writeListeners = new Set<(source: DatabaseWriteSource) => void>();
+
+/** ローカルデータベースへの書き込みを購読する（クラウド同期用） */
+export function subscribeDatabaseWrite(
+  listener: (source: DatabaseWriteSource) => void,
+): () => void {
+  writeListeners.add(listener);
+  return () => writeListeners.delete(listener);
+}
+
 function emptyDatabase(): LocalDatabase {
   return { version: DATABASE_VERSION, internalId: "", userName: "", books: [], arrangements: [] };
 }
@@ -36,6 +48,10 @@ function parseDatabase(serialized: string): LocalDatabase {
     throw new Error("ローカルの保存データを読み込めませんでした。");
   }
 
+  return normalizeDatabase(parsed);
+}
+
+export function normalizeDatabase(parsed: unknown): LocalDatabase {
   if (!isLocalDatabase(parsed)) {
     throw new Error("ローカルの保存データの形式が正しくありません。");
   }
@@ -61,7 +77,10 @@ export function readDatabase(): LocalDatabase {
   return parseDatabase(serialized);
 }
 
-export function writeDatabase(database: LocalDatabase): void {
+export function writeDatabase(
+  database: LocalDatabase,
+  source: DatabaseWriteSource = "local",
+): void {
   if (typeof window === "undefined") {
     throw new Error("ブラウザ上でのみ保存できます。");
   }
@@ -70,6 +89,10 @@ export function writeDatabase(database: LocalDatabase): void {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
   } catch {
     throw new Error("問題集をローカルに保存できませんでした。");
+  }
+
+  for (const listener of writeListeners) {
+    listener(source);
   }
 }
 
