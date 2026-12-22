@@ -189,10 +189,13 @@ function enqueue(task: () => Promise<void>, showProgress: boolean): Promise<void
   return queue;
 }
 
-/** クラウドと同期する（起動時・画面復帰時・アンロック時） */
-export function syncNow(): Promise<void> {
+/**
+ * クラウドと同期する（起動時・画面復帰時・アンロック時・クラウド同期ダイアログを開いたとき）
+ * @param showProgress 保存中・保存済みの表示を出すか
+ */
+export function syncNow(showProgress = false): Promise<void> {
   clearTimeout(pushTimer);
-  return enqueue(() => pull(false), false);
+  return enqueue(() => pull(false), showProgress);
 }
 
 /**

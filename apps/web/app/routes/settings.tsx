@@ -224,6 +224,8 @@ export default function Settings() {
             }
             setSyncId(getSyncId());
             setModal("sync");
+            // ダイアログを開いた時点でローカルのデータがクラウドに反映済みであることを確認する
+            void syncNow(true);
           }}
         >
           <span>
