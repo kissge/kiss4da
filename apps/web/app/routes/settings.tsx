@@ -11,9 +11,16 @@ import {
   importDatabase,
   saveUserName,
 } from "../lib/storage";
-import { resetSyncId, syncNow } from "../lib/sync";
+import {
+  changeSyncId,
+  checkRemoteExists,
+  getSyncId,
+  isValidSyncId,
+  resetSyncId,
+  syncNow,
+} from "../lib/sync";
 
-type SettingsModal = "profile" | "transfer" | "delete" | "unlock";
+type SettingsModal = "profile" | "transfer" | "delete" | "unlock" | "sync";
 
 export function meta() {
   return [
@@ -29,12 +36,16 @@ export default function Settings() {
   const [error, setError] = useState<string | null>(null);
   const [passwordInput, setPasswordInput] = useState("");
   const { unlocked, loading: unlockLoading, refresh: refreshUnlocked } = useUnlocked();
+  const [syncId, setSyncId] = useState(() => getSyncId());
+  const [nextSyncId, setNextSyncId] = useState("");
+  const [isCheckingSyncId, setIsCheckingSyncId] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const closeModal = () => {
     setModal(null);
     setError(null);
     setPasswordInput("");
+    setNextSyncId("");
   };
 
   useEffect(() => {
@@ -107,6 +118,57 @@ export default function Settings() {
     }
   };
 
+  const handleCopySyncId = async () => {
+    try {
+      await navigator.clipboard.writeText(syncId);
+      toast.success("ユーザーIDをコピーしました。");
+    } catch (reason: unknown) {
+      console.error("Failed to copy sync ID.", reason);
+      toast.error("ユーザーIDのコピーに失敗しました。");
+    }
+  };
+
+  const handleChangeSyncId = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+    const value = nextSyncId.trim().toLowerCase();
+
+    if (!isValidSyncId(value)) {
+      setError("ユーザーIDの形式が正しくありません。");
+      return;
+    }
+    if (value === syncId) {
+      setError("現在のユーザーIDと同じです。");
+      return;
+    }
+
+    setIsCheckingSyncId(true);
+    try {
+      if (!(await checkRemoteExists(value))) {
+        setError("指定されたユーザーIDのクラウドデータが見つかりません。");
+        return;
+      }
+    } catch (reason: unknown) {
+      console.error("Failed to check remote database.", reason);
+      setError("クラウドデータの確認に失敗しました。");
+      return;
+    } finally {
+      setIsCheckingSyncId(false);
+    }
+
+    if (
+      !window.confirm(
+        "クラウドデータを確認しました。この端末のデータを削除し、取得したデータに切り替えます。続行しますか？",
+      )
+    ) {
+      return;
+    }
+
+    closeModal();
+    await changeSyncId(value);
+    setSyncId(getSyncId());
+  };
+
   const handleClearDatabase = () => {
     try {
       // クラウド上のデータを空で上書きしないよう、先にクラウドとの接続を切る
@@ -149,6 +211,24 @@ export default function Settings() {
           <span>
             <strong>機能アンロック</strong>
             <small>{unlocked ? "アンロック済み" : "パスワードで追加機能を利用できます"}</small>
+          </span>
+          <span aria-hidden="true">›</span>
+        </button>
+        <button
+          type="button"
+          className="settings-item"
+          onClick={() => {
+            if (!unlocked) {
+              toast.error("クラウド同期を利用するためには、機能アンロックが必要です。");
+              return;
+            }
+            setSyncId(getSyncId());
+            setModal("sync");
+          }}
+        >
+          <span>
+            <strong>クラウド同期 🔒</strong>
+            <small>他の端末とデータを同期します</small>
           </span>
           <span aria-hidden="true">›</span>
         </button>
@@ -303,11 +383,67 @@ export default function Settings() {
                 )}
               </>
             )}
+            {modal === "sync" && (
+              <>
+                <h2>クラウド同期 🔒</h2>
+                <h3 className="settings-dialog__heading">現在のユーザーID</h3>
+                <p className="settings-dialog__description">
+                  この端末の現在のユーザーIDです。他の端末と同期するには、このIDをコピーしてその端末で入力してください。
+                </p>
+                <div className="settings-dialog__sync-id">
+                  <code>{syncId}</code>
+                  <button
+                    type="button"
+                    className="settings-dialog__secondary-button"
+                    onClick={() => void handleCopySyncId()}
+                  >
+                    コピー
+                  </button>
+                </div>
+                <hr className="settings-dialog__divider" />
+                <h3 className="settings-dialog__heading">この端末のユーザーIDを変更</h3>
+                <p className="settings-dialog__description">
+                  別の端末からコピーしてきたユーザーIDに変更すると、その端末とクラウドデータを共有できます。一方の端末で本棚や調整を編集すると、もう一方の端末にも同期されます。
+                </p>
+                <ul className="settings-dialog__warnings">
+                  <li>⚠️ 両方の端末で同時にkiss4daを開いて編集しないでください</li>
+                  <li>⚠️ ユーザーIDを変更すると、この端末の現在のデータは失われます</li>
+                  <li>
+                    ⚠️
+                    ユーザーIDを知っている人は誰でもデータを読み書きできるため、他人に教えないでください
+                  </li>
+                </ul>
+                <form
+                  className="settings-dialog__form"
+                  onSubmit={(event) => void handleChangeSyncId(event)}
+                >
+                  <label className="form-field">
+                    <span>新しいユーザーID</span>
+                    <input
+                      type="text"
+                      autoComplete="off"
+                      spellCheck={false}
+                      placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                      value={nextSyncId}
+                      onChange={(event) => setNextSyncId(event.target.value)}
+                    />
+                  </label>
+                  {error && <p className="form-error">{error}</p>}
+                  <button
+                    type="submit"
+                    className="question-book-form__button"
+                    disabled={isCheckingSyncId || !nextSyncId.trim()}
+                  >
+                    {isCheckingSyncId ? "確認中..." : "変更する"}
+                  </button>
+                </form>
+              </>
+            )}
             {modal === "delete" && (
               <>
                 <h2>データベースの全削除</h2>
                 <p className="settings-dialog__description">
-                  本棚、調整、プロフィールをすべて削除します。この操作は取り消せません。
+                  本棚、調整、プロフィールをすべて削除します。この操作は取り消せません。クラウド同期を利用している場合、この端末は新しいユーザーIDに切り替わります（クラウド上のデータは削除されません）。
                 </p>
                 {error && <p className="form-error">{error}</p>}
                 <div className="settings-dialog__actions">
