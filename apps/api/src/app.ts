@@ -192,7 +192,8 @@ const putSyncDatabaseSchema = z.object({
   baseRevision: z.number().int().nonnegative().nullable(),
 });
 
-const MAX_SYNC_DATABASE_BYTES = 1_000_000;
+/** D1 の1行の最大サイズ（2,000,000 bytes）に、他のカラムの分の余裕を持たせた値 */
+const MAX_SYNC_DATABASE_BYTES = 1_900_000;
 
 const app = new Hono<{ Bindings: ApiBindings }>()
   .use(
