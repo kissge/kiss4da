@@ -239,6 +239,38 @@ const app = new Hono<{ Bindings: ApiBindings }>()
 
     return c.json({ results });
   })
+  .get("/books/:id", async (c) => {
+    const database = getDatabase(c.env);
+    const book = await database
+      .prepare(
+        `SELECT
+           id,
+           COALESCE(title, '') AS title,
+           COALESCE(author, '') AS author,
+           COALESCE(published_at, '') AS publishedAt,
+           COALESCE(description, '') AS description,
+           COALESCE(url, '') AS url,
+           COALESCE(thumbnail_url, '') AS thumbnailURL
+         FROM books
+         WHERE id = ?1`,
+      )
+      .bind(c.req.param("id"))
+      .first<{
+        id: string;
+        title: string;
+        author: string;
+        publishedAt: string;
+        description: string;
+        url: string;
+        thumbnailURL: string;
+      }>();
+
+    if (!book) {
+      return c.json({ message: "問題集が見つかりませんでした。" }, 404);
+    }
+
+    return c.json(book, 200);
+  })
   .post("/books", zValidator("json", z.object({ books: upsertBookSchema })), async (c) => {
     if (!requireBooksApiToken(c)) {
       return c.json({ message: "認証に失敗しました。" }, 401);

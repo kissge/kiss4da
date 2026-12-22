@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { BookDialog } from "../components/BookDialog";
 import { QuestionBookList } from "../components/QuestionBookList";
 import { QuestionBookSearch } from "../components/QuestionBookSearch";
-import { deleteBook, listSavedBooks } from "../lib/bookRepository";
+import { createBookFormValues, deleteBook, listSavedBooks } from "../lib/bookRepository";
 import type { Book, BookFormValues, SavedBook } from "../lib/types";
 
 export function meta() {
@@ -27,20 +27,7 @@ export default function Home() {
 
   const openDialog = (book?: Book, query = "") => {
     setEditingBook(null);
-    setFormValues({
-      id: book?.id ?? "",
-      title: book?.title ?? query,
-      author: book?.author ?? "",
-      publishedAt: book?.publishedAt ?? "",
-      description: book?.description ?? "",
-      url: book?.url ?? "",
-      thumbnailURL: book?.thumbnailURL ?? "",
-      readingStatus: "unread",
-      readDate: "",
-      readSession: "",
-      readRange: "",
-      comment: "",
-    });
+    setFormValues(createBookFormValues({ ...book, title: book?.title ?? query }));
   };
 
   const openEditDialog = (book: SavedBook) => {

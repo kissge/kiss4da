@@ -1,7 +1,9 @@
 import { BookOpen, Pencil, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router";
 
 import { formatDateForDisplay } from "../lib/date";
+import { readingStatusLabels } from "../lib/readingStatus";
 import type { SavedBook } from "../lib/types";
 
 type QuestionBookListProps = {
@@ -9,12 +11,6 @@ type QuestionBookListProps = {
   onSelect: (book: SavedBook) => void;
   onDelete: (book: SavedBook) => void;
 };
-
-const readingStatusLabels = {
-  unread: "未読",
-  "partially-read": "一部既読",
-  read: "既読",
-} as const;
 
 type SortOrder = "updatedAt" | "publishedAt";
 
@@ -112,12 +108,7 @@ export function QuestionBookList({ books, onSelect, onDelete }: QuestionBookList
                   <Trash2 aria-hidden="true" />
                 </button>
               </div>
-              <a
-                className="question-book-card__link"
-                href={book.url || undefined}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <BookCardLink book={book}>
                 <div className="question-book-card__content">
                   {book.thumbnailURL ? (
                     <img src={book.thumbnailURL} alt="" className="question-book-card__thumbnail" />
@@ -152,11 +143,33 @@ export function QuestionBookList({ books, onSelect, onDelete }: QuestionBookList
                     </div>
                   </div>
                 </div>
-              </a>
+              </BookCardLink>
             </article>
           ))}
         </div>
       )}
     </section>
+  );
+}
+
+/** 問題集DBに登録されている問題集は詳細ページへ、手入力の問題集は外部URLへリンクする */
+function BookCardLink({ book, children }: { book: SavedBook; children: ReactNode }) {
+  if (book.id) {
+    return (
+      <Link className="question-book-card__link" to={`/books/${encodeURIComponent(book.id)}`}>
+        {children}
+      </Link>
+    );
+  }
+
+  return (
+    <a
+      className="question-book-card__link"
+      href={book.url || undefined}
+      target="_blank"
+      rel="noreferrer"
+    >
+      {children}
+    </a>
   );
 }

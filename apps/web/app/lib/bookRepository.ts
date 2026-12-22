@@ -1,5 +1,5 @@
 import { readDatabase, writeDatabase } from "./storage";
-import type { BookFormValues, SavedBook } from "./types";
+import type { Book, BookFormValues, SavedBook } from "./types";
 
 function createLocalId(): string {
   return globalThis.crypto?.randomUUID() ?? `${Date.now()}-${Math.random()}`;
@@ -7,6 +7,30 @@ function createLocalId(): string {
 
 export function listSavedBooks(): SavedBook[] {
   return readDatabase().books;
+}
+
+/** 問題集DBのIDから、本棚に登録済みの問題集を探す */
+export function findSavedBookById(id: string): SavedBook | undefined {
+  if (!id) return undefined;
+  return listSavedBooks().find((book) => book.id === id);
+}
+
+/** 本棚に新しく追加するときのフォームの初期値 */
+export function createBookFormValues(book?: Partial<Book>): BookFormValues {
+  return {
+    id: book?.id ?? "",
+    title: book?.title ?? "",
+    author: book?.author ?? "",
+    publishedAt: book?.publishedAt ?? "",
+    description: book?.description ?? "",
+    url: book?.url ?? "",
+    thumbnailURL: book?.thumbnailURL ?? "",
+    readingStatus: "unread",
+    readDate: "",
+    readSession: "",
+    readRange: "",
+    comment: "",
+  };
 }
 
 export function saveBook(values: BookFormValues): SavedBook {
