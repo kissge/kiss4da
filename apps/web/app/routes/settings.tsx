@@ -342,6 +342,10 @@ export default function Settings() {
                     <li>データベースのクラウド同期</li>
                   </ul>
                 </details>
+                <p className="settings-dialog__description" style={{ fontWeight: "bold" }}>
+                  一度アンロックすると、kissqとkissSaqとkiss4daの全部で追加機能が利用できるようになります。
+                  👈 とてもすごい
+                </p>
                 <p className="settings-dialog__description">
                   パスワードを入手するには、
                   <a href={wishlistURL} target="_blank" rel="noreferrer">
