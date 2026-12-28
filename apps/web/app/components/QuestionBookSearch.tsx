@@ -124,6 +124,9 @@ export function QuestionBookSearch({
               id="question-book-suggestions"
               className="question-book-suggestions"
               role="listbox"
+              // Safari does not focus buttons on tap, so keep focus on the input
+              // to prevent blur from closing the list before the click.
+              onMouseDown={(event) => event.preventDefault()}
             >
               {isSearching && <p className="question-book-suggestions__status">検索中...</p>}
               {searchError && (
